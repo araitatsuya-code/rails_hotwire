@@ -1,0 +1,12 @@
+/.bundle
+/db/*.sqlite3
+/db/*.sqlite3-journal
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/storage/.keep
+!/tmp/.keep
+.kamal/
+/config/master.key
+/config/credentials/*.key
