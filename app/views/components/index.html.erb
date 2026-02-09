@@ -1,0 +1,157 @@
+<%# ========================================== %>
+<%# UI コンポーネント テストページ                %>
+<%# モーダル・テーブル（ヘッダー固定）・タグチップ %>
+<%# ========================================== %>
+
+<div class="container py-4">
+  <h1 class="mb-4">UI コンポーネント テスト</h1>
+  <p class="text-muted mb-5">Rails + Hotwire (Turbo / Stimulus) + Bootstrap 5.3 で実装した UI コンポーネントの動作確認ページです。</p>
+
+  <%# ========================================== %>
+  <%# 1. モーダル                                  %>
+  <%# ========================================== %>
+  <section class="mb-5">
+    <h2 class="border-bottom pb-2 mb-3">1. モーダル</h2>
+    <p class="text-muted">Bootstrap モーダルを Stimulus コントローラで制御します。「Turbo Frame で取得」ボタンはサーバーからモーダル内容を動的に読み込みます。</p>
+
+    <div data-controller="modal">
+      <%# --- モーダルを開くボタン --- %>
+      <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-primary"
+                data-action="click->modal#open">
+          <i class="bi bi-window-stack me-1"></i>モーダルを開く
+        </button>
+
+        <a href="<%= components_modal_content_path(title: 'サーバーから取得', body: 'この内容は Turbo Frame 経由でサーバーから動的に読み込まれました。') %>"
+           class="btn btn-outline-primary"
+           data-turbo-frame="modal-frame"
+           data-action="click->modal#open">
+          <i class="bi bi-cloud-arrow-down me-1"></i>Turbo Frame で取得
+        </a>
+      </div>
+
+      <%# --- Bootstrap モーダル本体 --- %>
+      <div class="modal fade"
+           data-modal-target="dialog"
+           tabindex="-1"
+           aria-labelledby="modalLabel"
+           aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalLabel">モーダルタイトル</h5>
+              <button type="button" class="btn-close"
+                      data-action="click->modal#close"
+                      aria-label="閉じる"></button>
+            </div>
+            <div class="modal-body">
+              <%# 静的コンテンツ（Turbo Frame で差し替え可能） %>
+              <p>これはデフォルトのモーダルコンテンツです。</p>
+
+              <%# Turbo Frame: サーバーからの動的コンテンツを受け取る領域 %>
+              <%= turbo_frame_tag "modal-frame" do %>
+                <%# Turbo Frame リクエスト時にここが差し替わる %>
+              <% end %>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary"
+                      data-action="click->modal#close">
+                閉じる
+              </button>
+              <button type="button" class="btn btn-primary">
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ========================================== %>
+  <%# 2. テーブル（ヘッダー行固定）                 %>
+  <%# ========================================== %>
+  <section class="mb-5">
+    <h2 class="border-bottom pb-2 mb-3">2. テーブル（ヘッダー行固定）</h2>
+    <p class="text-muted">スクロールしてもヘッダー行が固定される テーブルです。<code>position: sticky</code> を使用しています。</p>
+
+    <%# テーブルのスクロール領域（高さ制限） %>
+    <div class="table-scroll-container border rounded">
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th class="sticky-header">#</th>
+            <th class="sticky-header">名前</th>
+            <th class="sticky-header">メール</th>
+            <th class="sticky-header">部署</th>
+            <th class="sticky-header">ステータス</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% # サンプルデータ 30 行分を生成 %>
+          <% departments = %w[開発部 営業部 人事部 企画部 総務部 経理部] %>
+          <% statuses = [
+               { label: "有効", class: "bg-success" },
+               { label: "休止", class: "bg-warning text-dark" },
+               { label: "無効", class: "bg-danger" }
+             ] %>
+          <% 30.times do |i| %>
+            <% status = statuses[i % statuses.size] %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td>ユーザー <%= i + 1 %></td>
+              <td>user<%= i + 1 %>@example.com</td>
+              <td><%= departments[i % departments.size] %></td>
+              <td><span class="badge <%= status[:class] %>"><%= status[:label] %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <%# ========================================== %>
+  <%# 3. タグチップ                                %>
+  <%# ========================================== %>
+  <section class="mb-5">
+    <h2 class="border-bottom pb-2 mb-3">3. タグチップ</h2>
+    <p class="text-muted">テキストを入力して Enter または「追加」ボタンでタグチップを追加できます。× ボタンで個別に削除できます。</p>
+
+    <div data-controller="tag-chip">
+      <%# タグ入力フォーム %>
+      <div class="input-group mb-3" style="max-width: 400px;">
+        <input type="text"
+               class="form-control"
+               placeholder="タグを入力..."
+               data-tag-chip-target="input"
+               data-action="keydown->tag-chip#addOnEnter">
+        <button class="btn btn-primary"
+                type="button"
+                data-action="click->tag-chip#add">
+          <i class="bi bi-plus-lg me-1"></i>追加
+        </button>
+      </div>
+
+      <%# タグチップ表示領域 %>
+      <div data-tag-chip-target="list" class="mb-3">
+        <%# Stimulus が動的にチップを描画 %>
+      </div>
+
+      <%# 隠しフィールド（フォーム送信用） %>
+      <input type="hidden" data-tag-chip-target="hidden" name="tags" value="">
+
+      <%# プリセットタグ（クリックで追加） %>
+      <div class="mt-2">
+        <span class="text-muted small me-2">クイック追加:</span>
+        <% %w[Rails Hotwire Turbo Stimulus Bootstrap Ruby JavaScript].each do |tag| %>
+          <button type="button"
+                  class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                  data-action="click->tag-chip#addPreset"
+                  data-tag="<%= tag %>">
+            <%= tag %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </section>
+</div>

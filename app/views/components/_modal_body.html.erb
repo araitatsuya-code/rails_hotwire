@@ -1,0 +1,11 @@
+<%# ========================================== %>
+<%# Turbo Frame 用モーダルボディ                 %>
+<%# /components/modal_content から返される       %>
+<%# modal-frame を差し替えてモーダルの中身を更新  %>
+<%# ========================================== %>
+<%= turbo_frame_tag "modal-frame" do %>
+  <div class="alert alert-info mb-0">
+    <h6 class="alert-heading"><i class="bi bi-cloud-check me-1"></i><%= title %></h6>
+    <p class="mb-0"><%= body %></p>
+  </div>
+<% end %>
