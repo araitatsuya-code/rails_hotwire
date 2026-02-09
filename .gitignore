@@ -10,3 +10,4 @@
 .kamal/
 /config/master.key
 /config/credentials/*.key
+/node_modules/
